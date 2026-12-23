@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>消费分析助手</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/chips.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <span class="brand">消费分析助手</span>
+      <nav aria-label="分析页面">
+        <button data-page="overview" aria-current="page">统计</button>
+        <button data-page="compare">对比</button>
+      </nav>
+      <button id="import" class="action">导入账单</button>
+      <button id="pdf" class="action primary" disabled>导出 PDF</button>
+      <input id="file" type="file" accept=".csv,.xlsx" hidden>
+    </div>
+  </header>
+  <main>
+    <div class="workspace-tools">
+      <div class="source">
+        <details id="sources"><summary>账单与模板</summary>
+          <div class="source-menu">
+            <span id="source-name"></span>
+            <span id="source-counts"></span>
+            <span id="coverage"></span>
+            <a href="/templates/csv">下载 CSV 模板</a>
+            <a href="/templates/xlsx">下载 Excel 模板</a>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    <section id="empty-state" class="panel empty-state">
+      <p>还没有账单</p>
+      <button id="import-empty" class="action">导入 CSV 或 Excel</button>
+    </section>
+    <div id="workspace" hidden>
+    <div class="filter-row">
+      <div id="filters" class="filters"></div>
+    </div>
+    <div id="delta" class="delta" aria-label="差额"></div>
+    <section id="visuals" class="visuals" aria-label="图表">
+      <article class="panel trend-panel">
+        <header class="panel-head"><h2 id="trend-title">支出趋势</h2>
+          <label><select id="grain" aria-label="趋势粒度">
+            <option value="年">按年</option><option value="月">按月</option>
+            <option value="周">按周</option><option value="日">按日</option>
+          </select></label>
+          <label id="trend-kind-label"><select id="trend-kind" aria-label="对比趋势">
+            <option value="period">分段支出</option><option value="cumulative">累计支出</option>
+          </select></label>
+          <button class="action mini" data-png="0" aria-label="下载趋势图 PNG" disabled>PNG</button>
+        </header>
+        <nav id="trend-path" aria-label="趋势日期路径" hidden></nav>
+        <div id="trend-plot" class="plot"></div>
+      </article>
+      <article class="panel category-panel">
+        <header class="panel-head"><h2>类别支出</h2>
+          <label id="mode-label"><input type="checkbox" id="mode"> 显示同类别差额（A−B）</label>
+          <button class="action mini" data-png="1" aria-label="下载类别图 PNG" disabled>PNG</button>
+        </header>
+        <div id="category-plot" class="plot"></div>
+      </article>
+      <article id="structure-panel" class="panel structure-panel">
+        <header class="panel-head"><h2>消费构成</h2><button class="action mini" data-png="2" aria-label="下载消费构成 PNG" disabled>PNG</button></header>
+        <div id="structure-plot" class="plot"></div>
+      </article>
+      <article id="heat-panel" class="panel heat-panel">
+        <header class="panel-head"><h2>消费日历</h2>
+          <label><select id="heat-grain" aria-label="日历汇总">
+            <option value="日">按天</option><option value="月">按月</option><option value="年">按年</option>
+          </select></label>
+          <button class="action mini" data-png="4" aria-label="下载两组消费日历 PNG" disabled>PNG</button>
+        </header>
+        <div class="heat-layout">
+          <div>
+            <div id="heat-plot"></div>
+            <div class="heat-key"><span><i></i> 0 元</span><span><i></i> 未覆盖</span><span><i></i> 区间外</span></div>
+          </div>
+          <aside class="detail">
+            <header><h3 id="heat-detail-title">当日明细</h3><button id="clear-day" class="action mini" hidden>清除</button></header>
+            <div id="heat-detail" aria-live="polite"></div>
+          </aside>
+        </div>
+      </article>
+    </section>
+    </div>
+  </main>
+  <div id="calendar" class="calendar" role="dialog" aria-label="选择日期区间" hidden></div>
+  <template id="filter-template">
+    <section class="filter">
+      <header><h2></h2><button class="action range" aria-haspopup="dialog" aria-expanded="false"></button></header>
+      <div class="categories ux u019" role="group" aria-label="消费类别"></div>
+      <div class="metrics"></div>
+    </section>
+  </template>
+</body>
+</html>
